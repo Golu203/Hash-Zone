@@ -5,15 +5,30 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <script>
-    // The app routes on the part after "#". Google ignores that part, so pages are
-    // published at clean addresses such as /about. When someone opens one, hand the
-    // same route to the app: /about becomes /#/about before Flutter starts.
+    // Links shared before 2027 look like /#/products. Turn them into /products so
+    // they keep opening the right screen.
     (function () {
       var l = window.location;
-      var route = l.pathname.replace(/\/+$/, '');
-      if (!route || route === '/index.html') return;
-      var hash = l.hash.indexOf('#/') === 0 ? l.hash : '#' + route + l.search;
-      history.replaceState(null, '', '/' + l.search + hash);
+      function route() {
+        if (l.hash.indexOf('#/') !== 0) return '';
+        var to = l.hash.slice(1).replace(/^\/+/, '/');
+        var query = l.search.slice(1);
+        return query ? to + (to.indexOf('?') < 0 ? '?' : '&') + query : to;
+      }
+      var to = route();
+      if (to) {
+        history.replaceState(null, '', to);
+      } else if (/[^/]\/+$/.test(l.pathname)) {
+        history.replaceState(null, '', l.pathname.replace(/\/+$/, '') + l.search + l.hash);
+      }
+      // The same kind of link pasted while the site is already open.
+      // Runs before the app's own handler, which would drop the part after "#".
+      window.addEventListener('popstate', function (event) {
+        var next = route();
+        if (!next) return;
+        event.stopImmediatePropagation();
+        l.replace(next);
+      });
     })();
   </script>
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
@@ -61,24 +76,52 @@
 
   <link rel="manifest" href="manifest.json?v=3">
 
-  <!-- Google Analytics (GA4) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MEASUREMENT_ID_HERE"></script>
+  <!-- Start the largest download and the connections the app needs straight away -->
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Google Analytics (GA4). Put the real ID here; nothing is loaded until then. -->
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-MEASUREMENT_ID_HERE');
+    (function () {
+      var id = 'G-MEASUREMENT_ID_HERE';
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      if (!/^G-[A-Z0-9]+$/.test(id)) return;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(s);
+      gtag('js', new Date());
+      gtag('config', id);
+    })();
   </script>
 
-  <!-- Browser-Side OCR Engine (Tesseract.js) -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- Browser-Side OCR Engine (Tesseract.js). Only checkout needs it, so it is
+       downloaded when a payment screenshot is first scanned. -->
   <script>
-    window.performOcrOnImage = function(base64DataUrl, callback) {
-      if (typeof Tesseract === 'undefined') {
-        if (callback) callback('Tesseract library not loaded', '');
-        return;
+    var _hzOcrEngine = null;
+    function _hzLoadOcrEngine() {
+      if (!_hzOcrEngine) {
+        _hzOcrEngine = new Promise(function (resolve, reject) {
+          var s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.onload = resolve;
+          s.onerror = function () {
+            _hzOcrEngine = null; // let the next scan try again
+            s.remove();
+            reject(new Error('Tesseract library not loaded'));
+          };
+          document.head.appendChild(s);
+        });
       }
-      Tesseract.recognize(base64DataUrl, 'eng')
+      return _hzOcrEngine;
+    }
+    window.performOcrOnImage = function(base64DataUrl, callback) {
+      _hzLoadOcrEngine()
+        .then(function() { return Tesseract.recognize(base64DataUrl, 'eng'); })
         .then(function(result) {
           var extractedText = (result && result.data && result.data.text) ? result.data.text : '';
           if (callback) callback(null, extractedText);

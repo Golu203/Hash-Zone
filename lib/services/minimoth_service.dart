@@ -12,10 +12,6 @@ class MinMothService {
 
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // MiniMoth API Key provided for HashZone admin authentication
-  static const String apiKey =
-      'mm_live_e70009ba3e8e44f9fd5bef678e7e6c14194f1a23d4562c2f45a021f7387ff7875809491ef47b6b89ea2f57e60f5f8779';
-
   // Production Vercel serverless relay URL (contains Access-Control-Allow-Origin: *)
   static const String serverlessRelayUrl =
       'https://www.hashzone.co.in/api/minimoth-otp';
@@ -113,46 +109,25 @@ class MinMothService {
     // List of candidate endpoints in priority order:
     // 1. Production serverless relay (always has Access-Control-Allow-Origin: *)
     // 2. Relative API path (if accessed on the same domain)
-    // 3. Direct MiniMoth API (for native mobile/desktop or if direct access is enabled)
-    final candidateEndpoints = <_EndpointConfig>[
-      _EndpointConfig(
-        url: Uri.parse(serverlessRelayUrl),
-        isRelay: true,
-      ),
+    // The API key stays on the server; browsers cannot call MiniMoth directly.
+    final candidateEndpoints = <Uri>[
+      Uri.parse(serverlessRelayUrl),
       if (kIsWeb)
-        _EndpointConfig(
-          url: Uri.parse('/api/minimoth-otp'),
-          isRelay: true,
-        ),
-      _EndpointConfig(
-        url: Uri.parse('https://api.minimoth.dev/v1/otp/send'),
-        isRelay: false,
-      ),
+        Uri.parse('/api/minimoth-otp'),
     ];
 
     String? lastError;
-    for (final config in candidateEndpoints) {
+    for (final url in candidateEndpoints) {
       try {
-        final headers = <String, String>{
-          'Content-Type': 'application/json',
+        const headers = {'Content-Type': 'application/json'};
+        final body = {
+          'action': 'send',
+          'phone': normalized,
         };
-        final Map<String, dynamic> body;
-
-        if (config.isRelay) {
-          body = {
-            'action': 'send',
-            'phone': normalized,
-          };
-        } else {
-          headers['X-Api-Key'] = apiKey;
-          body = {
-            'phone': normalized,
-          };
-        }
 
         final response = await http
             .post(
-              config.url,
+              url,
               headers: headers,
               body: jsonEncode(body),
             )
@@ -181,7 +156,7 @@ class MinMothService {
           rethrow;
         }
         lastError = e.toString().replaceAll('Exception: ', '');
-        debugPrint('[MinMothService] sendOtp failed on ${config.url}: $e');
+        debugPrint('[MinMothService] sendOtp failed on $url: $e');
       }
     }
 
@@ -196,49 +171,26 @@ class MinMothService {
     final normalized = normalizePhone(phone);
     final cleanCode = code.trim();
 
-    final candidateEndpoints = <_EndpointConfig>[
-      _EndpointConfig(
-        url: Uri.parse(serverlessRelayUrl),
-        isRelay: true,
-      ),
+    final candidateEndpoints = <Uri>[
+      Uri.parse(serverlessRelayUrl),
       if (kIsWeb)
-        _EndpointConfig(
-          url: Uri.parse('/api/minimoth-otp'),
-          isRelay: true,
-        ),
-      _EndpointConfig(
-        url: Uri.parse('https://api.minimoth.dev/v1/otp/verify'),
-        isRelay: false,
-      ),
+        Uri.parse('/api/minimoth-otp'),
     ];
 
     String? lastError;
-    for (final config in candidateEndpoints) {
+    for (final url in candidateEndpoints) {
       try {
-        final headers = <String, String>{
-          'Content-Type': 'application/json',
+        const headers = {'Content-Type': 'application/json'};
+        final body = {
+          'action': 'verify',
+          'phone': normalized,
+          'code': cleanCode,
+          'otp': cleanCode,
         };
-        final Map<String, dynamic> body;
-
-        if (config.isRelay) {
-          body = {
-            'action': 'verify',
-            'phone': normalized,
-            'code': cleanCode,
-            'otp': cleanCode,
-          };
-        } else {
-          headers['X-Api-Key'] = apiKey;
-          body = {
-            'phone': normalized,
-            'code': cleanCode,
-            'otp': cleanCode,
-          };
-        }
 
         final response = await http
             .post(
-              config.url,
+              url,
               headers: headers,
               body: jsonEncode(body),
             )
@@ -267,20 +219,10 @@ class MinMothService {
           rethrow;
         }
         lastError = e.toString().replaceAll('Exception: ', '');
-        debugPrint('[MinMothService] verifyOtp failed on ${config.url}: $e');
+        debugPrint('[MinMothService] verifyOtp failed on $url: $e');
       }
     }
 
     throw Exception(lastError ?? 'Invalid or expired verification code.');
   }
-}
-
-class _EndpointConfig {
-  final Uri url;
-  final bool isRelay;
-
-  const _EndpointConfig({
-    required this.url,
-    required this.isRelay,
-  });
 }

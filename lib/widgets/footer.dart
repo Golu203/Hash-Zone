@@ -187,7 +187,7 @@ class HZFooter extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.white24),
                 image: const DecorationImage(
-                  image: AssetImage('assets/images/logo.jpg'),
+                  image: AssetImage('assets/images/logo_new.jpg'),
                   fit: BoxFit.cover,
                 ),
               ),
@@ -278,14 +278,8 @@ class HZFooter extends StatelessWidget {
         );
 
       case 'twitter':
-        return Text(
-          '𝕏',
-          style: GoogleFonts.inter(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        );
+        // Drawn, because the '𝕏' character makes the browser download a 343 KB font.
+        return const CustomPaint(size: Size(14, 14), painter: _XLogoPainter());
 
       case 'youtube':
         return Container(
@@ -471,4 +465,29 @@ class HZFooter extends StatelessWidget {
       ),
     );
   }
+}
+
+class _XLogoPainter extends CustomPainter {
+  const _XLogoPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    final path = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addPolygon(const [
+        Offset(18.24, 2.25), Offset(21.55, 2.25), Offset(14.33, 10.51),
+        Offset(22.83, 21.75), Offset(16.17, 21.75), Offset(10.96, 14.93),
+        Offset(4.99, 21.75), Offset(1.68, 21.75), Offset(9.41, 12.92),
+        Offset(1.25, 2.25), Offset(8.08, 2.25), Offset(12.79, 8.48),
+      ], true)
+      ..addPolygon(const [
+        Offset(17.08, 19.77), Offset(18.92, 19.77),
+        Offset(7.08, 4.13), Offset(5.12, 4.13),
+      ], true);
+    canvas.drawPath(path, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(_XLogoPainter oldDelegate) => false;
 }

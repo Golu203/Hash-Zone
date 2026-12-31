@@ -53,7 +53,7 @@ class CustomerOrderDetailsScreen extends StatelessWidget {
     }
 
     if (order.invoiceUrl == null || order.invoiceUrl!.isEmpty) return;
-    final accessUrl = B2InvoiceService().generatePresignedGetUrl(order.invoiceUrl!);
+    final accessUrl = B2InvoiceService().invoiceUrl(order.invoiceUrl!);
     _launchUrl(accessUrl);
   }
 

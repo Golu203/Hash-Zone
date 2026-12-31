@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../utils/image_url.dart';
 
 class HZPromoPopupDialog extends StatelessWidget {
   final String imageUrl;
@@ -83,8 +84,11 @@ class HZPromoPopupDialog extends StatelessWidget {
                           }
                         },
                         child: Image.network(
-                          imageUrl,
+                          sizedImageUrl(context, imageUrl,
+                              isMobile ? screenSize.width * 0.9 : 540),
                           fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) =>
+                              Image.network(imageUrl, fit: BoxFit.contain),
                           loadingBuilder: (context, child, loadingProgress) {
                             if (loadingProgress == null) return child;
                             return Container(

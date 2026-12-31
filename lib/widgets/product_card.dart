@@ -6,6 +6,8 @@ import '../models/product.dart';
 import '../providers/catalog_provider.dart';
 import '../providers/business_provider.dart';
 import '../providers/cart_provider.dart';
+import '../utils/image_url.dart';
+import 'load_when_near.dart';
 import 'product_action_dialog.dart';
 import 'cloudinary_image_widget.dart';
 import 'context_menu_wrapper.dart';
@@ -76,11 +78,17 @@ class _ProductCardState extends State<ProductCard> {
                             Container(
                               color: const Color(0xFFF8F8F9),
                               child: coverImg != null
-                                  ? CloudinaryImageWidget(
-                                      imageSource: coverImg,
-                                      fit: BoxFit.cover,
-                                      altText:
-                                          '${widget.product.title} - Wholesale Garment Tiruppur HASH ZONE',
+                                  ? LoadWhenNear(
+                                      placeholder: const ColoredBox(
+                                          color: Color(0xFFF5F5F7)),
+                                      builder: (context) => CloudinaryImageWidget(
+                                        imageSource: coverImg,
+                                        fit: BoxFit.cover,
+                                        targetWidth: bucketWidth(cardW *
+                                            MediaQuery.devicePixelRatioOf(context)),
+                                        altText:
+                                            '${widget.product.title} - Wholesale Garment Tiruppur HASH ZONE',
+                                      ),
                                     )
                                   : const Center(
                                       child: Icon(Icons.image_outlined,

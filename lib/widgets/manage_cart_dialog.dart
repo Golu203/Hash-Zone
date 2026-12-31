@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
+import '../utils/image_url.dart';
 import 'product_action_dialog.dart';
 import 'quantity_stepper.dart';
 
@@ -82,7 +83,8 @@ class _HZManageCartDialogState extends State<HZManageCartDialog> {
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: const Color(0xFFE5E5E5)),
                       image: DecorationImage(
-                        image: NetworkImage(widget.product.coverImageUrl),
+                        image: NetworkImage(sizedImageUrl(
+                            context, widget.product.coverImageUrl, 60)),
                         fit: BoxFit.cover,
                       ),
                     ),

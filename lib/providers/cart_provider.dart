@@ -273,7 +273,7 @@ class CartProvider extends ChangeNotifier {
     int? piecesPerSize,
   }) {
     final domain = Uri.base.origin;
-    final productUrl = '$domain/#/product/${product.slug}';
+    final productUrl = '$domain/product/${product.slug}';
 
     // Bundle items key on productId only (one bundle config per product)
     // Legacy items key on (productId, size)

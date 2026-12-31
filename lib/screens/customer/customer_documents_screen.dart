@@ -16,7 +16,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
 
   Future<void> _launchUrl(String rawUrl) async {
     if (rawUrl.isEmpty) return;
-    final url = B2InvoiceService().generatePresignedGetUrl(rawUrl);
+    final url = B2InvoiceService().invoiceUrl(rawUrl);
     final uri = Uri.parse(url);
     try {
       if (await canLaunchUrl(uri)) {

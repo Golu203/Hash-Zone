@@ -708,7 +708,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                     children: [
                       OutlinedButton.icon(
                         onPressed: () {
-                          final accessUrl = b2Service.generatePresignedGetUrl(currentInvoiceUrl!);
+                          final accessUrl = b2Service.invoiceUrl(currentInvoiceUrl!);
                           _launchUrl(accessUrl);
                         },
                         icon: const Icon(Icons.open_in_new, size: 14),
@@ -716,7 +716,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                       ),
                       OutlinedButton.icon(
                         onPressed: () {
-                          final accessUrl = b2Service.generatePresignedGetUrl(currentInvoiceUrl!);
+                          final accessUrl = b2Service.invoiceUrl(currentInvoiceUrl!);
                           _launchUrl(accessUrl);
                         },
                         icon: const Icon(Icons.download, size: 14),

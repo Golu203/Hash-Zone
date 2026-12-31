@@ -6,6 +6,7 @@ import '../providers/cart_provider.dart';
 import '../providers/catalog_provider.dart';
 import '../providers/business_provider.dart';
 import '../providers/customer_auth_provider.dart';
+import '../utils/image_url.dart';
 import '../widgets/navbar.dart';
 import '../widgets/footer.dart';
 import '../widgets/quantity_stepper.dart';
@@ -284,7 +285,8 @@ class CartScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFE5E5E5)),
               image: DecorationImage(
-                image: NetworkImage(groupedItem.imageUrl),
+                image: NetworkImage(
+                    sizedImageUrl(context, groupedItem.imageUrl, 80)),
                 fit: BoxFit.cover,
               ),
             ),
@@ -366,7 +368,8 @@ class CartScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
                   image: DecorationImage(
-                    image: NetworkImage(groupedItem.imageUrl),
+                    image: NetworkImage(
+                        sizedImageUrl(context, groupedItem.imageUrl, 50)),
                     fit: BoxFit.cover,
                   ),
                 ),

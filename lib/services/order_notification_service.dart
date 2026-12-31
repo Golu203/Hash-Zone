@@ -15,13 +15,6 @@ class OrderNotificationService {
   factory OrderNotificationService() => _instance;
   OrderNotificationService._internal();
 
-  // Webhook secret for Google Apps Script Web App
-  static const String webhookSecret = 'HZ_orders_2026_ajay9884875578';
-
-  // Direct Google Apps Script Web App URL
-  static const String appsScriptUrl =
-      'https://script.google.com/macros/s/AKfycbwoqe18qKrkAayYKdktqM6NhmVVJ2fBWY-2cTVfHRoxwFqHjKciai9bCWRnMYKWiT5U/exec';
-
   // Serverless relay endpoint
   static const String serverlessRelayUrl =
       'https://www.hashzone.co.in/api/order-notification';
@@ -115,9 +108,7 @@ class OrderNotificationService {
 
     // 4. Build complete 25-column mapping + flexible JSON keys
     final payload = {
-      // Authentication & Config
-      'secret': webhookSecret,
-      'webhookSecret': webhookSecret,
+      // Config (the server relay adds the webhook secret)
       'adminEmail': adminEmail,
       'senderName': senderDisplayName,
       'items': itemsList,

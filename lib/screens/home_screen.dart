@@ -12,6 +12,7 @@ import '../widgets/navbar.dart';
 import '../widgets/product_card.dart';
 import '../widgets/promo_popup_dialog.dart';
 import '../widgets/skeleton_loaders.dart';
+import '../utils/image_url.dart';
 import '../utils/seo_helper.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../providers/business_provider.dart';
@@ -169,7 +170,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     border: Border.all(color: const Color(0xFFE5E5E5)),
                                     image: dept.imageUrl.isNotEmpty
                                         ? DecorationImage(
-                                            image: NetworkImage(dept.imageUrl),
+                                            image: NetworkImage(sizedImageUrl(
+                                                context, dept.imageUrl, cardWidth)),
                                             fit: BoxFit.cover,
                                             colorFilter: ColorFilter.mode(
                                               Colors.black.withValues(alpha: 0.35),
@@ -497,10 +499,17 @@ class _HeroSlideshowCarouselState extends State<HeroSlideshowCarousel> {
                       children: [
                         Positioned.fill(
                           child: Image.network(
-                            banner.imageUrl,
+                            sizedImageUrl(context, banner.imageUrl, screenWidth),
                             fit: BoxFit.cover,
+                            gaplessPlayback: true,
                             color: hasContent ? Colors.black.withValues(alpha: 0.45) : null,
                             colorBlendMode: hasContent ? BlendMode.darken : null,
+                            errorBuilder: (_, __, ___) => Image.network(
+                              banner.imageUrl,
+                              fit: BoxFit.cover,
+                              color: hasContent ? Colors.black.withValues(alpha: 0.45) : null,
+                              colorBlendMode: hasContent ? BlendMode.darken : null,
+                            ),
                           ),
                         ),
                         if (hasContent)

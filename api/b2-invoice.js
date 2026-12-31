@@ -225,6 +225,16 @@ module.exports = async (req, res) => {
       });
     }
 
+    // Used by the "View invoice" buttons: sign a temporary link and go to it.
+    if (action === 'open') {
+      if (!objectKey) {
+        return res.status(400).json({ error: 'Missing objectKey parameter' });
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Location', generatePresignedGetUrl(String(objectKey), 3600));
+      return res.status(302).end();
+    }
+
     if (action === 'delete') {
       if (!objectKey) {
         return res.status(400).json({ error: 'Missing objectKey parameter' });

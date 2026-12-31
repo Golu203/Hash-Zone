@@ -9,6 +9,7 @@ import '../providers/cart_provider.dart';
 import '../providers/business_provider.dart';
 import '../providers/catalog_provider.dart';
 import '../providers/customer_auth_provider.dart';
+import '../utils/image_url.dart';
 import 'quantity_stepper.dart';
 import 'customer_info_dialog.dart';
 
@@ -75,7 +76,7 @@ class _HZProductActionDialogState extends State<HZProductActionDialog> {
 
     final dept = catalog.getDepartmentById(widget.product.departmentId)?.name ?? 'Apparel';
     final cat = catalog.getCategoryById(widget.product.categoryId)?.name ?? 'Clothing';
-    final productUrl = '${Uri.base.origin}/#/product/${widget.product.slug}';
+    final productUrl = '${Uri.base.origin}/product/${widget.product.slug}';
 
     final customerName = result['name'] ?? '';
     final customerPhone = result['phone'] ?? '';
@@ -240,7 +241,8 @@ Please confirm availability and ordering details. Thank you!
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFFE5E5E5)),
                       image: DecorationImage(
-                        image: NetworkImage(widget.product.coverImageUrl),
+                        image: NetworkImage(sizedImageUrl(
+                            context, widget.product.coverImageUrl, 70)),
                         fit: BoxFit.cover,
                       ),
                     ),
