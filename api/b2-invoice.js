@@ -5,8 +5,8 @@ const https = require('https');
 const B2_ENDPOINT = process.env.B2_S3_ENDPOINT || 's3.us-east-005.backblazeb2.com';
 const B2_REGION = process.env.B2_REGION || 'us-east-005';
 const B2_BUCKET = process.env.B2_BUCKET_NAME || 'hashzone-invoice-pdfs';
-const B2_KEY_ID = process.env.B2_APPLICATION_KEY_ID || '00511c00e3935300000000001';
-const B2_APPLICATION_KEY = process.env.B2_APPLICATION_KEY || 'K005Ocxkes/eNHdnh79CLzs5um+zRQg';
+const B2_KEY_ID = process.env.B2_APPLICATION_KEY_ID;
+const B2_APPLICATION_KEY = process.env.B2_APPLICATION_KEY;
 
 function hmac(key, string, encoding) {
   return crypto.createHmac('sha256', key).update(string).digest(encoding);
@@ -172,6 +172,10 @@ module.exports = async (req, res) => {
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
+  }
+
+  if (!B2_KEY_ID || !B2_APPLICATION_KEY) {
+    return res.status(500).json({ error: 'Invoice storage is not set up on the server.' });
   }
 
   try {

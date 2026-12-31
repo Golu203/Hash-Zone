@@ -1,6 +1,6 @@
 const https = require('https');
 
-const MINIMOTH_API_KEY = process.env.MINIMOTH_API_KEY || 'mm_live_e70009ba3e8e44f9fd5bef678e7e6c14194f1a23d4562c2f45a021f7387ff7875809491ef47b6b89ea2f57e60f5f8779';
+const MINIMOTH_API_KEY = process.env.MINIMOTH_API_KEY;
 
 function makeRequest(path, payload) {
   return new Promise((resolve, reject) => {
@@ -44,6 +44,10 @@ module.exports = async (req, res) => {
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
+  }
+
+  if (!MINIMOTH_API_KEY) {
+    return res.status(500).json({ error: 'OTP service is not set up on the server.' });
   }
 
   if (req.method !== 'POST') {
