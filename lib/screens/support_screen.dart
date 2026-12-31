@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../widgets/navbar.dart';
 import '../widgets/footer.dart';
+import '../utils/seo_helper.dart';
 import '../widgets/payment_help_centre.dart';
 import '../widgets/smart_back_button.dart';
 
@@ -55,6 +56,15 @@ class _SupportScreenState extends State<SupportScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth >= 1000;
     final isMobile = screenWidth < 600;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      SeoHelper.updateMetadata(
+        title: 'Help & FAQs: Wholesale Orders | HASH ZONE',
+        description: 'Answers about HASH ZONE wholesale bundles, minimum quantity, bank transfer and UPI payment, delivery time, cancellation and GST invoices.',
+        keywords: 'HashZone FAQ, Wholesale Bundle Help, Tiruppur Garment Orders',
+        path: '/faq',
+      );
+    });
 
     return Scaffold(
       backgroundColor: const Color(0xFFFBFBFB),

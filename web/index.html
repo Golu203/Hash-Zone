@@ -1,9 +1,21 @@
 <!DOCTYPE html>
-<html>
+<html lang="en-IN">
 
 <head>
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
+  <script>
+    // The app routes on the part after "#". Google ignores that part, so pages are
+    // published at clean addresses such as /about. When someone opens one, hand the
+    // same route to the app: /about becomes /#/about before Flutter starts.
+    (function () {
+      var l = window.location;
+      var route = l.pathname.replace(/\/+$/, '');
+      if (!route || route === '/index.html') return;
+      var hash = l.hash.indexOf('#/') === 0 ? l.hash : '#' + route + l.search;
+      history.replaceState(null, '', '/' + l.search + hash);
+    })();
+  </script>
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -13,24 +25,24 @@
   <!-- Google Search Console Verification -->
   <meta name="google-site-verification" content="VR383k3zhBzIIJ1RFbwAIG0J0ZpB3RJ8IfetrgY">
 
-  <!-- Production SEO Meta Tags -->
-  <meta name="description" content="HASH ZONE is a premium wholesale clothing manufacturer and bulk garment exporter factory in Tiruppur, Tamil Nadu, India. Private label OEM apparel supplier.">
-  <meta name="keywords" content="Wholesale Clothing Manufacturer, Garment Manufacturer Tiruppur, Clothing Factory Tiruppur, Clothing Manufacturer India, Garment Factory India, Bulk Clothing Supplier, Tiruppur, Tamil Nadu, India, T-Shirt Manufacturer, Polo T-Shirt Manufacturer, Cotton T-Shirt Manufacturer, Hoodie Manufacturer, Kids Wear Manufacturer, Mens Wear Manufacturer, Export Quality Garments, Private Label Clothing Manufacturer">
-  <meta name="author" content="HASH ZONE">
-  
-  <!-- OpenGraph Meta Tags (WhatsApp, Facebook, LinkedIn previews) -->
-  <meta property="og:title" content="HASH ZONE | Premium Wholesale Clothing Manufacturer in Tiruppur">
-  <meta property="og:description" content="Premium wholesale clothing manufacturer and bulk garment exporter factory in Tiruppur, Tamil Nadu, India. Private label OEM apparel supplier.">
+  <!--seo:head-->
+  <!-- Everything between the seo:head markers is replaced per page by api/_seo/render.js -->
+  <title>HASH ZONE | Wholesale Clothing Manufacturer in Tirupur</title>
+  <meta name="description" content="HASH ZONE is a wholesale clothing manufacturer in Tiruppur (Tirupur). Buy men, women and kids garments in bulk bundles, factory direct, delivered across India.">
+  <link rel="canonical" href="https://www.hashzone.co.in/">
+  <meta name="hz-seo-path" content="/">
+  <meta property="og:title" content="HASH ZONE | Wholesale Clothing Manufacturer in Tirupur">
+  <meta property="og:description" content="Buy men, women and kids garments in bulk bundles, factory direct from Tiruppur, delivered across India.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/images/logo_new.jpg">
+  <meta property="og:image" content="https://www.hashzone.co.in/assets/assets/images/logo_new.jpg">
   <meta property="og:url" content="https://www.hashzone.co.in/">
   <meta property="og:site_name" content="HASH ZONE">
-
-  <!-- Twitter Meta Tags -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="HASH ZONE | Premium Wholesale Clothing Manufacturer in Tiruppur">
-  <meta name="twitter:description" content="Premium wholesale clothing manufacturer and bulk garment exporter factory in Tiruppur, Tamil Nadu, India. Private label OEM apparel supplier.">
-  <meta name="twitter:image" content="assets/images/logo_new.jpg">
+  <meta name="twitter:title" content="HASH ZONE | Wholesale Clothing Manufacturer in Tirupur">
+  <meta name="twitter:description" content="Buy men, women and kids garments in bulk bundles, factory direct from Tiruppur, delivered across India.">
+  <meta name="twitter:image" content="https://www.hashzone.co.in/assets/assets/images/logo_new.jpg">
+  <!--/seo:head-->
+  <meta name="author" content="HASH ZONE">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -47,9 +59,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png?v=3">
   <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=3">
 
-  <title>HASH ZONE | Premium Wholesale Clothing Manufacturer in Tiruppur</title>
   <link rel="manifest" href="manifest.json?v=3">
-  <link rel="canonical" href="https://www.hashzone.co.in/">
 
   <!-- Google Analytics (GA4) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MEASUREMENT_ID_HERE"></script>
@@ -79,45 +89,57 @@
     };
   </script>
 
-  <!-- Default LocalBusiness JSON-LD Schema -->
-  <script type="application/ld+json">
+  <!-- Business details for Google. This is the only copy: update it here. -->
+  <script type="application/ld+json" id="hz-org-jsonld">
     {
       "@context": "https://schema.org",
-      "@type": "ClothingStore",
-      "name": "HASH ZONE",
-      "alternateName": "Sree Meenakshi Textile (SMT)",
-      "description": "Premium wholesale clothing manufacturer and bulk garment factory in Tiruppur, India. Custom OEM cotton apparel exporter.",
-      "url": "https://www.hashzone.co.in",
-      "logo": "https://www.hashzone.co.in/assets/images/logo_new.jpg",
-      "image": "https://www.hashzone.co.in/assets/images/logo_new.jpg",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Tiruppur HPO",
-        "addressLocality": "Tiruppur",
-        "addressRegion": "Tamil Nadu",
-        "postalCode": "641601",
-        "addressCountry": "IN"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": "11.1085",
-        "longitude": "77.3411"
-      },
-      "telephone": "+91 99999 99999",
-      "priceRange": "$$",
-      "openingHoursSpecification": {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday"
-        ],
-        "opens": "09:00",
-        "closes": "19:00"
-      }
+      "@graph": [
+        {
+          "@type": "WholesaleStore",
+          "@id": "https://www.hashzone.co.in/#organization",
+          "name": "HASH ZONE",
+          "legalName": "Sree Meenakshi Textiles",
+          "alternateName": ["HashZone", "Sree Meenakshi Textiles", "Shree Meenakshi Textile", "SMT"],
+          "description": "Wholesale clothing manufacturer in Tiruppur, Tamil Nadu, selling menswear, womenswear and kidswear in bulk bundles across India.",
+          "url": "https://www.hashzone.co.in/",
+          "logo": "https://www.hashzone.co.in/assets/assets/images/logo_new.jpg",
+          "image": "https://www.hashzone.co.in/assets/assets/images/logo_new.jpg",
+          "foundingDate": "1998",
+          "telephone": "+919884875578",
+          "email": "Smtind20@gmail.com",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "29 TNK Puram, 3rd Kongu Main Road",
+            "addressLocality": "Tiruppur",
+            "addressRegion": "Tamil Nadu",
+            "postalCode": "641607",
+            "addressCountry": "IN"
+          },
+          "hasMap": "https://maps.app.goo.gl/AMCqy8xrLEotZ7pr7",
+          "areaServed": { "@type": "Country", "name": "India" },
+          "currenciesAccepted": "INR",
+          "paymentAccepted": "Bank transfer, UPI",
+          "openingHoursSpecification": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "08:00",
+            "closes": "21:00"
+          },
+          "sameAs": [
+            "https://www.instagram.com/hashzone_official/",
+            "https://www.facebook.com/profile.php?id=61593969946538"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.hashzone.co.in/#website",
+          "url": "https://www.hashzone.co.in/",
+          "name": "HASH ZONE",
+          "alternateName": ["HashZone", "hashzone.co.in"],
+          "inLanguage": "en-IN",
+          "publisher": { "@id": "https://www.hashzone.co.in/#organization" }
+        }
+      ]
     }
   </script>
 
@@ -132,6 +154,9 @@
     }
 
     #loading-splash {
+      position: fixed;
+      top: 0;
+      left: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -209,7 +234,25 @@
         opacity: 0.9;
       }
     }
+
+    /* Plain-HTML version of the page. The app draws over it once it has loaded. */
+    #seo-content {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      line-height: 1.6;
+    }
+
+    #seo-content a {
+      color: #000000;
+    }
   </style>
+  <noscript>
+    <style>
+      body { overflow: auto; }
+      #loading-splash { display: none; }
+    </style>
+  </noscript>
 </head>
 
 <body>
@@ -221,6 +264,36 @@
     <div class="brand-subtitle">Digital Clothing Store</div>
     <div class="spinner"></div>
   </div>
+
+  <main id="seo-content">
+    <!--seo:body-->
+    <h1>HASH ZONE: wholesale clothing manufacturer in Tiruppur</h1>
+    <p>HASH ZONE is the wholesale store of Sree Meenakshi Textiles, making clothing in Tiruppur (Tirupur), Tamil Nadu since 1998. Shops, boutiques and resellers across India buy menswear, womenswear and kidswear from us in ready bundles with every size sorted.</p>
+    <h2>Shop by category</h2>
+    <ul>
+      <li><a href="/products">Full wholesale catalogue</a></li>
+      <li><a href="/mens-wear-wholesale">Men's wear</a>: round neck, collar, jacquard and full sleeve T-shirts</li>
+      <li><a href="/womens-wear-wholesale">Women's wear</a>: box tops, T-shirts, shirt tops and co-ord sets</li>
+      <li><a href="/crop-tops-wholesale">Crop tops</a>: plain, collared, jacquard and printed</li>
+      <li><a href="/kids-wear-wholesale">Kids wear</a>: full size-run bundles</li>
+      <li><a href="/boys-wear-wholesale">Boys' wear</a>: T-shirts, shorts sets and pyjama sets</li>
+      <li><a href="/girls-wear-wholesale">Girls' wear</a>: tops, T-shirts and co-ord sets</li>
+      <li><a href="/wholesale-t-shirts">Wholesale T-shirts</a> and <a href="/polo-t-shirts-wholesale">polo and collar T-shirts</a></li>
+    </ul>
+    <h2>Buy direct from Tirupur</h2>
+    <ul>
+      <li><a href="/wholesale-garments-tirupur">Wholesale garments in Tirupur</a></li>
+      <li><a href="/t-shirt-manufacturers-tirupur">T-shirt manufacturer in Tirupur</a></li>
+      <li><a href="/private-label-clothing-manufacturer">Private label and custom production</a></li>
+      <li><a href="/wholesale-clothing-supplier-india">Delivery across India</a></li>
+      <li><a href="/buy-wholesale-clothes-from-tirupur">Guide: how to buy wholesale clothes from Tirupur</a></li>
+    </ul>
+    <h2>How wholesale orders work</h2>
+    <p>Products are sold as complete bundles with a fixed number of pieces per size and one bundle price. Pay by bank transfer or UPI. Orders are dispatched from Tiruppur within 1 to 3 business days of payment confirmation, with a GST invoice.</p>
+    <h2>Contact</h2>
+    <p>Sree Meenakshi Textiles, 29 TNK Puram, 3rd Kongu Main Road, Tiruppur 641607. Phone and WhatsApp: <a href="tel:+919884875578">+91 98848 75578</a>. <a href="/contact">Contact us</a>, read <a href="/about">about us</a> or see the <a href="/faq">FAQs</a>.</p>
+    <!--/seo:body-->
+  </main>
 
   <script>
     // Smoothly fade out and remove the loading splash screen once Flutter starts rendering
@@ -238,6 +311,9 @@
           }, 400);
         }
         if (observer) observer.disconnect();
+        // The app now covers the plain-HTML text: keep Tab focus inside the app.
+        var links = document.querySelectorAll('#seo-content a');
+        for (var i = 0; i < links.length; i++) links[i].tabIndex = -1;
       }
 
       var observer = new MutationObserver(function(mutations) {

@@ -1,14 +1,41 @@
 {
   "version": 2,
   "cleanUrls": true,
+  "functions": {
+    "api/seo.js": {
+      "includeFiles": "web/index.html"
+    },
+    "api/product-preview.js": {
+      "includeFiles": "web/index.html"
+    }
+  },
+  "headers": [
+    {
+      "source": "/:route(admin|login|signup|forgot-password|onboarding|dashboard|profile|addresses|checkout|orders|cart|install)/:rest*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/seo?path=sitemap.xml"
+    },
     {
       "source": "/product/:id",
       "destination": "/api/product-preview?id=:id"
     },
     {
-      "source": "/((?!.*\\.).*)",
-      "destination": "/index.html"
+      "source": "/:route(admin|login|signup|forgot-password|onboarding|dashboard|profile|addresses|checkout|orders|cart|install)/:rest*",
+      "destination": "/"
+    },
+    {
+      "source": "/:path((?!api/|.*\\.).*)",
+      "destination": "/api/seo?path=:path"
     }
   ]
 }

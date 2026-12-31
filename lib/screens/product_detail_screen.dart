@@ -171,7 +171,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         .toList();
 
     // Dynamically calculate dynamic JSON-LD Product schema
-    final cleanPrice = product.price.replaceAll(RegExp(r'[^\d]'), '');
+    // A bundle price below 100 is a stand-in for "not priced yet", so no offer is published.
+    final bundlePrice = product.bundle?.bundlePrice ?? 0;
+    final legacyPrice = double.tryParse(product.price.replaceAll(RegExp(r'[^\d]'), '')) ?? 0;
+    final schemaPrice = product.hasBundle ? bundlePrice : legacyPrice;
     final schemaJson = {
       "@context": "https://schema.org/",
       "@type": "Product",
@@ -185,11 +188,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         "@type": "Brand",
         "name": "HASH ZONE"
       },
-      "offers": {
+      if (schemaPrice >= 100) "offers": {
         "@type": "Offer",
-        "url": "https://www.hashzone.in/product/${product.slug}",
+        "url": "https://www.hashzone.co.in${SeoHelper.productPath(product.slug)}",
         "priceCurrency": "INR",
-        "price": cleanPrice.isNotEmpty ? cleanPrice : "0",
+        "price": schemaPrice.toStringAsFixed(0),
         "availability": "https://schema.org/InStock",
         "itemCondition": "https://schema.org/NewCondition"
       }
@@ -203,7 +206,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             ? (p.description.length > 155 ? '${p.description.substring(0, 152)}...' : p.description)
             : 'Bulk purchase of ${p.title}. Premium quality, custom design configurations by leading clothing factory in Tiruppur, Tamil Nadu, India.',
         keywords: '${p.title}, ${p.sku}, Custom Clothing Manufacturer, OEM Clothing Manufacturer, Wholesale Clothing Supplier, Tiruppur Garment Factory, Tiruppur, Tamil Nadu, India',
-        path: '/product/${p.slug}',
+        path: SeoHelper.productPath(p.slug),
         imageUrl: p.coverImageUrl,
         jsonLdSchema: json.encode(schemaJson),
       );

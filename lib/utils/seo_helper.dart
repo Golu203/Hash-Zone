@@ -1,7 +1,35 @@
 import 'dart:html' as html;
-import 'dart:convert';
 
 class SeoHelper {
+  static const _logoUrl =
+      'https://www.hashzone.co.in/assets/assets/images/logo_new.jpg';
+
+  /// The address search engines are given for a product. Products without a
+  /// stored code get an "HZ-" number at load time; that number depends on the Dart
+  /// compiler, so it is left out here. `productSlug` in api/_seo/catalog.js does
+  /// the same. Keep the two in step.
+  static String productPath(String slug) =>
+      '/product/${slug.replaceFirst(RegExp(r'-hz-\d+$'), '')}';
+
+  /// True while the page still shows the metadata the server wrote for [path]
+  /// (see api/_seo/render.js). That version is richer, so it is left in place
+  /// until the visitor moves to another screen.
+  static bool _serverMetadataCovers(String path) {
+    final marker =
+        html.document.head?.querySelector('meta[name="hz-seo-path"]');
+    if (marker == null) return false;
+    if (marker.getAttribute('content') == path) {
+      final title = html.document.head
+          ?.querySelector('meta[property="og:title"]')
+          ?.getAttribute('content');
+      // MaterialApp replaces the tab title on start-up, so put it back.
+      if (title != null && title.isNotEmpty) html.document.title = title;
+      return true;
+    }
+    marker.remove();
+    return false;
+  }
+
   static void updateMetadata({
     required String title,
     required String description,
@@ -10,6 +38,8 @@ class SeoHelper {
     String? imageUrl,
     String? jsonLdSchema,
   }) {
+    if (_serverMetadataCovers(path)) return;
+
     // 1. Title
     html.document.title = title;
 
@@ -30,7 +60,7 @@ class SeoHelper {
     if (imageUrl != null && imageUrl.isNotEmpty) {
       _updateMetaProperty('og:image', imageUrl);
     } else {
-      _updateMetaProperty('og:image', '$baseUrl/assets/images/logo_new.jpg');
+      _updateMetaProperty('og:image', _logoUrl);
     }
 
     // 5. Twitter Meta Tags
@@ -40,40 +70,12 @@ class SeoHelper {
     if (imageUrl != null && imageUrl.isNotEmpty) {
       _updateMetaTag('twitter:image', imageUrl);
     } else {
-      _updateMetaTag('twitter:image', '$baseUrl/assets/images/logo_new.jpg');
+      _updateMetaTag('twitter:image', _logoUrl);
     }
 
-    // 6. JSON-LD Schema
-    if (jsonLdSchema != null && jsonLdSchema.isNotEmpty) {
-      _updateJsonLdScript(jsonLdSchema);
-    } else {
-      // Default Organization / LocalBusiness Schema
-      final defaultSchema = {
-        "@context": "https://schema.org",
-        "@type": "ClothingStore",
-        "name": "HASH ZONE",
-        "alternateName": "Sree Meenakshi Textile (SMT)",
-        "description": "Premium wholesale clothing manufacturer and bulk garment factory in Tiruppur, India. Custom OEM cotton apparel exporter.",
-        "url": baseUrl,
-        "logo": "$baseUrl/assets/images/logo_new.jpg",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Tiruppur HPO",
-          "addressLocality": "Tiruppur",
-          "addressRegion": "Tamil Nadu",
-          "postalCode": "641601",
-          "addressCountry": "IN"
-        },
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": "11.1085",
-          "longitude": "77.3411"
-        },
-        "telephone": "+91 99999 99999",
-        "priceRange": "\$\$"
-      };
-      _updateJsonLdScript(json.encode(defaultSchema));
-    }
+    // 6. JSON-LD schema for this page. The business details are a separate,
+    // permanent block in web/index.html and are never touched here.
+    _updateJsonLdScript(path, jsonLdSchema);
   }
 
   static void _updateMetaTag(String name, String content) {
@@ -106,13 +108,19 @@ class SeoHelper {
     element.setAttribute('href', href);
   }
 
-  static void _updateJsonLdScript(String jsonLd) {
-    var element = html.document.head?.querySelector('script[type="application/ld+json"]');
+  static void _updateJsonLdScript(String path, String? jsonLd) {
+    var element = html.document.head?.querySelector('#hz-page-jsonld');
+    if (jsonLd == null || jsonLd.isEmpty) {
+      element?.remove();
+      return;
+    }
     if (element == null) {
       element = html.ScriptElement()
-        ..setAttribute('type', 'application/ld+json');
+        ..setAttribute('type', 'application/ld+json')
+        ..id = 'hz-page-jsonld';
       html.document.head?.append(element);
     }
+    element.setAttribute('data-path', path);
     element.text = jsonLd;
   }
 }
