@@ -262,10 +262,10 @@ class CartScreen extends StatelessWidget {
     CartProvider cart,
     CatalogProvider catalog,
   ) {
-    final product = catalog.products.firstWhere(
-      (p) => p.id == groupedItem.productId,
-      orElse: () => catalog.products.first,
-    );
+    // Right after a page refresh the cart is ready before the catalogue is, so
+    // fall back to the SKU saved with the cart item.
+    final matches = catalog.products.where((p) => p.id == groupedItem.productId);
+    final sku = matches.isNotEmpty ? matches.first.sku : groupedItem.sizes.first.sku;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -302,10 +302,10 @@ class CartScreen extends StatelessWidget {
                     color: Colors.black,
                   ),
                 ),
-                if (product.sku.isNotEmpty) ...[
+                if (sku.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'SKU: ${product.sku}',
+                    'SKU: $sku',
                     style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF666666)),
                   ),
                 ],

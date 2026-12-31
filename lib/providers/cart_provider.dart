@@ -114,12 +114,18 @@ class CartItem {
 class CartProvider extends ChangeNotifier {
   List<CartItem> _items = [];
   String? _uid; // null = guest (local storage only)
-  final FirestoreCartService _firestoreCart = FirestoreCartService();
+  final FirestoreCartService _firestoreCart;
+  late final Future<void> _restored;
+
+  static const _cartKey = 'hashzone_cart';
+  // Present only while the locally saved cart belongs to a signed-in customer.
+  static const _customerCartKey = 'hashzone_cart_is_customer';
 
   List<CartItem> get items => _items;
 
-  CartProvider() {
-    _loadCart();
+  CartProvider({FirestoreCartService? firestoreCart})
+      : _firestoreCart = firestoreCart ?? FirestoreCartService() {
+    _restored = _loadCart();
   }
 
   // ── Auth wiring ─────────────────────────────────────────────────────────────
@@ -136,6 +142,7 @@ class CartProvider extends ChangeNotifier {
     } else {
       // Direct login without a guest cart: load customer's saved cart from Firestore
       final firestoreItems = await _firestoreCart.loadCart(uid);
+      if (_uid != uid) return; // signed out while loading
       if (firestoreItems.isNotEmpty) {
         _items = firestoreItems;
       }
@@ -145,16 +152,35 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Called when user signs out.
-  /// Starts a completely fresh, isolated guest session with an empty cart.
+  /// Called whenever nobody is signed in: after a sign-out, and also on every
+  /// page load for a guest, because Firebase reports the initial state too.
+  /// A sign-out starts a completely fresh, isolated guest session with an empty
+  /// cart. A guest who only refreshed the page keeps their saved cart.
   Future<void> detachUser() async {
+    final wasSignedIn = _uid != null;
     _uid = null;
+    if (!wasSignedIn) {
+      final leftByCustomer = await _savedCartIsCustomers();
+      if (!leftByCustomer || _uid != null) return;
+    }
     _items = [];
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('hashzone_cart');
+      await prefs.remove(_cartKey);
+      await prefs.remove(_customerCartKey);
     } catch (_) {}
+  }
+
+  /// True when the saved cart was left by a customer whose session has ended.
+  Future<bool> _savedCartIsCustomers() async {
+    await _restored;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_customerCartKey) ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   // ── Computed ────────────────────────────────────────────────────────────────
@@ -166,7 +192,7 @@ class CartProvider extends ChangeNotifier {
   Future<void> _loadCart() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final cartData = prefs.getString('hashzone_cart');
+      final cartData = prefs.getString(_cartKey);
       if (cartData != null) {
         final List decoded = jsonDecode(cartData);
         _items =
@@ -181,7 +207,12 @@ class CartProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cartData = jsonEncode(_items.map((e) => e.toMap()).toList());
-      await prefs.setString('hashzone_cart', cartData);
+      await prefs.setString(_cartKey, cartData);
+      if (_uid != null) {
+        await prefs.setBool(_customerCartKey, true);
+      } else {
+        await prefs.remove(_customerCartKey);
+      }
     } catch (_) {}
 
     // Firestore sync (authenticated users)
